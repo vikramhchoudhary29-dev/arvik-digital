@@ -3,6 +3,75 @@
 import { ArrowRight, Sparkles } from "lucide-react";
 import { createWhatsAppLink, quoteMessage } from "@/lib/whatsapp";
 
+import { useId } from "react";
+import styles from "./HeroLogo.module.css";
+
+const markWidth = 620;
+const markHeight = 470;
+const pieces = [
+  { metal: "gold", points: [[250, 16], [294, 93], [104, 455], [16, 455]] },
+  { metal: "steel", points: [[312, 123], [454, 378], [492, 455], [413, 455], [271, 198]] },
+  { metal: "steel", points: [[454, 378], [527, 239], [605, 239], [492, 455]] },
+  { metal: "gold", points: [[216, 305], [302, 305], [293, 309], [373, 455], [349, 455], [302, 372], [280, 341], [265, 326], [248, 317], [230, 314], [209, 315]] },
+  { metal: "gold", points: [[202, 377], [202, 385], [180, 400], [202, 415], [202, 423], [171, 400]] },
+  { metal: "gold", points: [[235, 367], [241, 369], [218, 432], [212, 430]] },
+  { metal: "gold", points: [[251, 377], [282, 400], [251, 423], [251, 415], [273, 400], [251, 385]] },
+];
+
+function HeroLogo() {
+  const maskId = useId();
+
+  return (
+    <div className={styles.scene} role="img" aria-label="Arvik Digital AV logo">
+      <div className={styles.mark} aria-hidden="true">
+        {["front", "back"].map((side) => (
+          <svg
+            key={side}
+            className={side === "front" ? styles.front : styles.back}
+            viewBox={`0 0 ${markWidth} ${markHeight}`}
+          >
+            <defs>
+              <clipPath id={`${maskId}-${side}`}>
+                {pieces.map(({ points }, index) => (
+                  <polygon key={index} points={points.map((point) => point.join(",")).join(" ")} />
+                ))}
+              </clipPath>
+            </defs>
+            <image
+              href="/arvik-hero-mark.webp"
+              width={markWidth}
+              height={markHeight}
+              clipPath={`url(#${maskId}-${side})`}
+            />
+          </svg>
+        ))}
+        {pieces.flatMap(({ metal, points }, pieceIndex) =>
+          points.map(([x, y], edgeIndex) => {
+            const [nextX, nextY] = points[(edgeIndex + 1) % points.length];
+            const dx = nextX - x;
+            const dy = nextY - y;
+
+            return (
+              <span
+                key={`${pieceIndex}-${edgeIndex}`}
+                className={`${styles.edge} ${styles[metal]}`}
+                style={{
+                  left: `${(x / markWidth) * 100}%`,
+                  top: `${(y / markHeight) * 100}%`,
+                  width: `${(Math.hypot(dx, dy) / markWidth) * 100}%`,
+                  transform: `translateZ(calc(var(--depth) / -2)) rotateZ(${Math.atan2(dy, dx)}rad) rotateX(90deg)`,
+                }}
+              />
+            );
+          })
+        )}
+      </div>
+    </div>
+  );
+}
+
+
+
 export default function Hero() {
   return (
     <section className="relative min-h-screen overflow-hidden pt-32 hero-grid">
@@ -49,6 +118,7 @@ export default function Hero() {
             </a>
           </div>
         </div>
+        <HeroLogo />
       </div>
     </section>
   );
